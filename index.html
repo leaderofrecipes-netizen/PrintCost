@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur Pro - Impressiom Livre & Rames</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .glass {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .bg-gradient-radial {
+            background: radial-gradient(circle at top right, #1e1b4b 0%, #0f172a 50%, #020617 100%);
+        }
+        .text-gradient-purple {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen bg-gradient-radial p-3 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900/80 p-6 rounded-2xl border border-slate-800 shadow-xl glass">
+            <div>
+                <div class="flex items-center gap-3">
+                    <span class="p-2.5 bg-purple-500/10 border border-purple-500/30 rounded-xl text-purple-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2zM2 17h20v2a2 2 0 01-2 2H4a2 2 0 01-2-2v-2z"></path></svg>
+                    </span>
+                    <div>
+                        <h1 class="text-2xl font-black tracking-tight text-white">PRINT COST <span class="text-gradient-purple">PRO v3</span></h1>
+                        <p class="text-xs text-slate-400 font-medium mt-0.5">Calculateur Offset & Numérique avec Gestion Complète des Formats</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3 bg-slate-950/60 p-2 border border-slate-800 rounded-xl">
+                <button onclick="switchTab('offset')" id="btn-tab-offset" class="tab-btn px-5 py-2.5 rounded-lg text-xs font-bold transition-all duration-200 bg-purple-600 text-white shadow-lg shadow-purple-600/30">
+                     Impression Offset
+                </button>
+                <button onclick="switchTab('numerique')" id="btn-tab-numerique" class="tab-btn px-5 py-2.5 rounded-lg text-xs font-bold transition-all duration-200 text-slate-400 hover:text-white">
+                    ⚡ Impression Numérique
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Form Section -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Section 1: Spécifications Générales -->
+                <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 shadow-lg glass space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-purple-400 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-purple-500"></span> 1. Caractéristiques du Livre & Format
+                        </h2>
+                        <button onclick="toggleGestionFormats()" class="text-xs text-purple-400 hover:text-purple-300 font-bold underline cursor-pointer">
+                            ⚙️ Gérer / Supprimer les Formats
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Tirage (Exemplaires)</label>
+                            <input type="number" id="quantite" value="1000" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-purple-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Nombre de Pages (Intérieur)</label>
+                            <input type="number" id="nbPages" value="160" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-purple-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Format Livre</label>
+                            <select id="formatLivre" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-purple-500 focus:outline-none" onchange="calculer()">
+                                <!-- Dynamic Options loaded via JS -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Manager Box (Ajouter / Supprimer Formats) -->
+                    <div id="gestionFormatsBox" class="p-4 bg-slate-950/90 rounded-xl border border-purple-500/30 space-y-3">
+                        <p class="text-xs font-bold text-purple-300 flex items-center gap-1">
+                            <span>🛠️</span> Gestionnaire des Formats enregistrés :
+                        </p>
+                        
+                        <!-- Form Ajouter -->
+                        <div class="flex flex-col sm:flex-row gap-2 border-b border-slate-800 pb-3">
+                            <input type="text" id="newFormatName" placeholder="Nom (ex: B5 17x25)" class="flex-1 p-2 text-xs bg-slate-900 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-purple-500">
+                            <input type="number" id="newFormatPoses" placeholder="Poses/Feuille" class="w-full sm:w-28 p-2 text-xs bg-slate-900 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-purple-500">
+                            <button onclick="ajouterFormat()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-lg transition shadow-lg shadow-purple-600/20">
+                                + Ajouter
+                            </button>
+                        </div>
+
+                        <!-- Liste des Formats pour Suppression -->
+                        <div class="space-y-1.5 max-h-40 overflow-y-auto pr-1" id="listFormatsManager">
+                            <!-- Items générés par JS -->
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Prix par Rame (DH)</label>
+                            <input type="number" id="prixRame" value="180" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-purple-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Prix Kilo Papier (DH)</label>
+                            <input type="number" id="prixPapierKg" value="16" step="0.5" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-purple-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Grammage Papier (g/m²)</label>
+                            <input type="number" id="grammage" value="80" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-purple-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: OFFSET vs NUMERIQUE -->
+                <div id="panel-offset" class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 shadow-lg glass space-y-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-purple-400 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-purple-500"></span> 2. Charges Offset
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Prix d'une Plaque CTP (DH)</label>
+                            <input type="number" id="prixPlaque" value="45" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-purple-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Prix Calage Machine (DH)</label>
+                            <input type="number" id="prixCalage" value="80" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-purple-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Gâche / Passe (Feuilles/calage)</label>
+                            <input type="number" id="gacheOffset" value="150" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-purple-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Coût Encre / 1000 tirages (DH)</label>
+                            <input type="number" id="coutEncre" value="25" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-purple-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-numerique" class="hidden bg-slate-900/80 p-6 rounded-2xl border border-slate-800 shadow-lg glass space-y-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-cyan-500"></span> 2. Charges Numérique & Toners
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Prix Cartouche Toner (DH)</label>
+                            <input type="number" id="prixToner" value="1200" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-cyan-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Rendement Toner (Nbr Pages)</label>
+                            <input type="number" id="rendementToner" value="20000" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-cyan-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Coût Clic Supplémentaire (DH/Page)</label>
+                            <input type="number" id="coutClic" value="0.05" step="0.01" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-cyan-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Gâche Numérique (%)</label>
+                            <input type="number" id="gacheNum" value="3" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-cyan-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Façonnage & Livraison -->
+                <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 shadow-lg glass space-y-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-pink-400 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-pink-500"></span> 3. Finitions & Livraison
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Prix Finition / Unité (DH)</label>
+                            <input type="number" id="prixFinitionUnite" value="2.50" step="0.25" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-pink-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium">Frais de Livraison (DH)</label>
+                            <input type="number" id="fraisLivraison" value="250" class="w-full mt-1.5 p-3 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold focus:border-pink-500 focus:outline-none" oninput="calculer()">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Summary Section -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-slate-900/90 p-6 rounded-2xl border border-slate-800 shadow-2xl glass space-y-6 sticky top-6">
+                    <div class="border-b border-slate-800 pb-4 flex justify-between items-center">
+                        <h2 class="text-base font-black tracking-tight text-white uppercase">Résumé de Calcul</h2>
+                        <span id="mode-badge" class="px-3 py-1 bg-purple-500/10 border border-purple-500/30 text-purple-400 text-xs font-bold rounded-full">OFFSET</span>
+                    </div>
+
+                    <!-- Calculations Breakdown -->
+                    <div class="space-y-3 text-xs">
+                        <div class="flex justify-between py-1.5 border-b border-slate-800/50">
+                            <span class="text-slate-400">Total Rames Nécessaires (500 f/rame) :</span>
+                            <span id="resRames" class="font-bold text-amber-400">0 Rames</span>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-slate-800/50">
+                            <span class="text-slate-400">Prix Total des Rames :</span>
+                            <span id="resPrixRames" class="font-bold text-white">0 DH</span>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-slate-800/50">
+                            <span class="text-slate-400">Nombre de Plaques CTP :</span>
+                            <span id="resPlaques" class="font-bold text-white">0</span>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-slate-800/50">
+                            <span class="text-slate-400">Plaques & Calage :</span>
+                            <span id="resCoutPlaqueCalage" class="font-bold text-white">0 DH</span>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-slate-800/50">
+                            <span class="text-slate-400">Coût Toner / Encre / Clics :</span>
+                            <span id="resEncreToner" class="font-bold text-cyan-400">0 DH</span>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-slate-800/50">
+                            <span class="text-slate-400">Finitions & Façonnage :</span>
+                            <span id="resFinitions" class="font-bold text-white">0 DH</span>
+                        </div>
+                        <div class="flex justify-between py-1.5 border-b border-slate-800/50">
+                            <span class="text-slate-400">Livraison :</span>
+                            <span id="resLivraison" class="font-bold text-white">0 DH</span>
+                        </div>
+                    </div>
+
+                    <!-- Total Box -->
+                    <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+                        <div class="flex justify-between items-end">
+                            <div>
+                                <p class="text-[10px] text-slate-500 uppercase font-black">Coût Total Production</p>
+                                <p id="resTotalPrix" class="text-3xl font-black text-gradient-purple">0.00 DH</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] text-slate-500 uppercase font-black">Coût / Livre</p>
+                                <p id="resPrixUnite" class="text-lg font-bold text-emerald-400">0.00 DH</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Marge & Sale -->
+                    <div class="space-y-3 pt-2">
+                        <div class="flex justify-between items-center">
+                            <label class="text-xs font-bold text-slate-300">Marge Bénéficiaire (%)</label>
+                            <input type="number" id="margePourcent" value="35" class="w-20 p-2 text-right bg-slate-950 border border-slate-800 rounded-lg text-amber-400 font-bold focus:outline-none" oninput="calculer()">
+                        </div>
+
+                        <div class="p-4 bg-gradient-to-r from-purple-900/30 to-pink-900/30 border border-purple-500/30 rounded-xl flex justify-between items-center">
+                            <div>
+                                <p class="text-[10px] uppercase font-bold text-purple-300">Prix de Vente Recommandé</p>
+                                <p id="resPrixVenteTotal" class="text-2xl font-black text-white">0.00 DH</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] uppercase font-bold text-slate-400">Par Livre</p>
+                                <p id="resPrixVenteUnite" class="text-base font-bold text-amber-400">0.00 DH</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'offset';
+
+        // Default Formats
+        const defaultFormats = [
+            { id: '16', name: 'A5 (16 poses/feuille 70x100)', poses: 16 },
+            { id: '8', name: 'A4 (8 poses/feuille 70x100)', poses: 8 },
+            { id: '32', name: 'A6 (32 poses/feuille 70x100)', poses: 32 },
+            { id: '12', name: '17x24 cm (12 poses/feuille 70x100)', poses: 12 }
+        ];
+
+        function getFormats() {
+            const saved = localStorage.getItem('custom_print_formats');
+            return saved ? JSON.parse(saved) : [...defaultFormats];
+        }
+
+        function loadFormats() {
+            const formats = getFormats();
+            const select = document.getElementById('formatLivre');
+            const managerList = document.getElementById('listFormatsManager');
+            
+            const currentSelectedValue = select.value;
+            select.innerHTML = '';
+            managerList.innerHTML = '';
+
+            formats.forEach(f => {
+                // Populate Select Box
+                const opt = document.createElement('option');
+                opt.value = f.poses;
+                opt.innerText = f.name;
+                select.appendChild(opt);
+
+                // Populate Manager List
+                const item = document.createElement('div');
+                item.className = "flex justify-between items-center p-2 bg-slate-900 rounded-lg text-xs border border-slate-800/80";
+                item.innerHTML = `
+                    <span class="font-medium text-slate-300">${f.name}</span>
+                    <button onclick="supprimerFormat('${f.id}')" class="text-red-400 hover:text-red-300 p-1 font-bold" title="Supprimer le format">
+                        🗑️
+                    </button>
+                `;
+                managerList.appendChild(item);
+            });
+
+            if (currentSelectedValue && [...select.options].some(o => o.value === currentSelectedValue)) {
+                select.value = currentSelectedValue;
+            }
+        }
+
+        function toggleGestionFormats() {
+            const box = document.getElementById('gestionFormatsBox');
+            box.classList.toggle('hidden');
+        }
+
+        function ajouterFormat() {
+            const name = document.getElementById('newFormatName').value.trim();
+            const poses = parseInt(document.getElementById('newFormatPoses').value);
+
+            if (!name || isNaN(poses) || poses <= 0) {
+                alert('S\'il vous plaît dkhil smya d format w nombre de poses sahih.');
+                return;
+            }
+
+            const formats = getFormats();
+            formats.push({ id: Date.now().toString(), name: `${name} (${poses} poses/feuille)`, poses: poses });
+            localStorage.setItem('custom_print_formats', JSON.stringify(formats));
+            
+            document.getElementById('newFormatName').value = '';
+            document.getElementById('newFormatPoses').value = '';
+            
+            loadFormats();
+            calculer();
+        }
+
+        function supprimerFormat(id) {
+            let formats = getFormats();
+            if (formats.length <= 1) {
+                alert('Khass yb9a 3la l\'aqall format wahed f la liste!');
+                return;
+            }
+            formats = formats.filter(f => f.id !== id);
+            localStorage.setItem('custom_print_formats', JSON.stringify(formats));
+            
+            loadFormats();
+            calculer();
+        }
+
+        function switchTab(mode) {
+            currentMode = mode;
+            const btnOffset = document.getElementById('btn-tab-offset');
+            const btnNum = document.getElementById('btn-tab-numerique');
+            const panelOffset = document.getElementById('panel-offset');
+            const panelNum = document.getElementById('panel-numerique');
+            const badge = document.getElementById('mode-badge');
+
+            if (mode === 'offset') {
+                btnOffset.className = "tab-btn px-5 py-2.5 rounded-lg text-xs font-bold transition-all duration-200 bg-purple-600 text-white shadow-lg shadow-purple-600/30";
+                btnNum.className = "tab-btn px-5 py-2.5 rounded-lg text-xs font-bold transition-all duration-200 text-slate-400 hover:text-white";
+                panelOffset.classList.remove('hidden');
+                panelNum.classList.add('hidden');
+                badge.innerText = "OFFSET";
+                badge.className = "px-3 py-1 bg-purple-500/10 border border-purple-500/30 text-purple-400 text-xs font-bold rounded-full";
+            } else {
+                btnNum.className = "tab-btn px-5 py-2.5 rounded-lg text-xs font-bold transition-all duration-200 bg-cyan-600 text-white shadow-lg shadow-cyan-600/30";
+                btnOffset.className = "tab-btn px-5 py-2.5 rounded-lg text-xs font-bold transition-all duration-200 text-slate-400 hover:text-white";
+                panelNum.classList.remove('hidden');
+                panelOffset.classList.add('hidden');
+                badge.innerText = "NUMÉRIQUE";
+                badge.className = "px-3 py-1 bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-bold rounded-full";
+            }
+            calculer();
+        }
+
+        function calculer() {
+            const qte = parseInt(document.getElementById('quantite').value) || 0;
+            const pages = parseInt(document.getElementById('nbPages').value) || 0;
+            const pose = parseInt(document.getElementById('formatLivre').value) || 16;
+            const prixRame = parseFloat(document.getElementById('prixRame').value) || 0;
+            const prixPapierKg = parseFloat(document.getElementById('prixPapierKg').value) || 0;
+            const grammage = parseFloat(document.getElementById('grammage').value) || 80;
+            const marge = parseFloat(document.getElementById('margePourcent').value) || 0;
+            const livraison = parseFloat(document.getElementById('fraisLivraison').value) || 0;
+            const finitionsUnite = parseFloat(document.getElementById('prixFinitionUnite').value) || 0;
+
+            let totalPlaques = Math.ceil(pages / pose) * 2;
+            let coutPlaqueCalage = 0;
+            let coutPapierTotal = 0;
+            let coutEncreToner = 0;
+
+            const totalFeuillesNet = Math.ceil((pages / pose) * qte);
+            let totalFeuillesBrut = totalFeuillesNet;
+
+            if (currentMode === 'offset') {
+                const prixPlaque = parseFloat(document.getElementById('prixPlaque').value) || 0;
+                const prixCalage = parseFloat(document.getElementById('prixCalage').value) || 0;
+                const gacheOffset = parseFloat(document.getElementById('gacheOffset').value) || 0;
+                const coutEncreBase = parseFloat(document.getElementById('coutEncre').value) || 0;
+
+                coutPlaqueCalage = (totalPlaques * prixPlaque) + (totalPlaques * prixCalage);
+                const totalGachePapier = totalPlaques * gacheOffset;
+                totalFeuillesBrut = totalFeuillesNet + totalGachePapier;
+                
+                coutEncreToner = (totalFeuillesBrut / 1000) * coutEncreBase;
+
+            } else {
+                // Numérique
+                totalPlaques = 0;
+                const prixToner = parseFloat(document.getElementById('prixToner').value) || 0;
+                const rendementToner = parseFloat(document.getElementById('rendementToner').value) || 1;
+                const coutClic = parseFloat(document.getElementById('coutClic').value) || 0;
+                const gacheNumPct = parseFloat(document.getElementById('gacheNum').value) || 0;
+
+                totalFeuillesBrut = totalFeuillesNet * (1 + (gacheNumPct / 100));
+
+                const totalImpressionPages = qte * pages;
+                const coutTonerPage = prixToner / rendementToner;
+                coutEncreToner = totalImpressionPages * (coutTonerPage + coutClic);
+            }
+
+            // Calculations Rames (1 Rame = 500 Feuilles)
+            const nombreRames = Math.ceil(totalFeuillesBrut / 500);
+            const coutRamesTotal = nombreRames * prixRame;
+
+            if (prixRame > 0) {
+                coutPapierTotal = coutRamesTotal;
+            } else {
+                const poidPapierKg = (totalFeuillesBrut * 0.7 * 1.0 * grammage) / 1000;
+                coutPapierTotal = poidPapierKg * prixPapierKg;
+            }
+
+            const coutFinitions = qte * finitionsUnite;
+            const coutTotalProd = coutPlaqueCalage + coutPapierTotal + coutEncreToner + coutFinitions + livraison;
+            const prixUnite = qte > 0 ? (coutTotalProd / qte) : 0;
+
+            const prixVenteTotal = coutTotalProd * (1 + (marge / 100));
+            const prixVenteUnite = qte > 0 ? (prixVenteTotal / qte) : 0;
+
+            // Display Results
+            document.getElementById('resRames').innerText = `${nombreRames} Rames (${Math.ceil(totalFeuillesBrut)} f.)`;
+            document.getElementById('resPrixRames').innerText = coutRamesTotal.toFixed(2) + " DH";
+            document.getElementById('resPlaques').innerText = totalPlaques;
+            document.getElementById('resCoutPlaqueCalage').innerText = coutPlaqueCalage.toFixed(2) + " DH";
+            document.getElementById('resEncreToner').innerText = coutEncreToner.toFixed(2) + " DH";
+            document.getElementById('resFinitions').innerText = coutFinitions.toFixed(2) + " DH";
+            document.getElementById('resLivraison').innerText = livraison.toFixed(2) + " DH";
+
+            document.getElementById('resTotalPrix').innerText = coutTotalProd.toFixed(2) + " DH";
+            document.getElementById('resPrixUnite').innerText = prixUnite.toFixed(2) + " DH";
+
+            document.getElementById('resPrixVenteTotal').innerText = prixVenteTotal.toFixed(2) + " DH";
+            document.getElementById('resPrixVenteUnite').innerText = prixVenteUnite.toFixed(2) + " DH";
+        }
+
+        // Init
+        loadFormats();
+        calculer();
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
